@@ -17,7 +17,7 @@ default = []
 nongwhw = []
 
 [dependencies]
-anyhow = "1.0.100"
+anyhow = { version = "1.0.100", default-features = false, features = ["std"] }
 axum = { version = "0.6.2", default-features = false, features = ["json", "macros"] }
 axum-server = { version = "0.5.1", features = ["tls-openssl"] }
 dbus = { version = "0.9", default-features = false, features = ["futures"] }
@@ -39,7 +39,7 @@ getrandom = "=0.3.0"
 
 [dev-dependencies]
 axum-test = { version = "2.0.0", default-features = false }
-serde_json = "1.0"
+serde_json = { version = "1.0", default-features = false, features = ["std"] }
 tempdir = "0.3.7"
 
 [package.metadata.cargo-machete]
