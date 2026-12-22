@@ -17,5 +17,5 @@ mkdir -p "$test_server_install_dir"
 
 cargo install --locked --force --path "$script_dir/../.." --root "$test_server_install_dir" --features "nongwhw"
 
-cp -rf "$script_dir/../../www" "$test_server_install_dir/bin"
-cp -rf "$script_dir/../../test-fixtures/" "$test_server_install_dir/bin"
+cp -Rf "$script_dir/../../www" "$test_server_install_dir/bin"
+cp -Rf "$script_dir/../../test-fixtures/" "$test_server_install_dir/bin"
