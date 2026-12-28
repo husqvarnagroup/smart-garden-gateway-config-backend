@@ -88,6 +88,7 @@ async fn new_wpa_dbus_helper() -> Result<WpaDbusHelper, StatusCode> {
     Ok(wifis_dbus)
 }
 
+#[allow(clippy::unnecessary_map_or)]
 pub async fn get_wifi_settings() -> Result<Json<Option<Config>>, StatusCode> {
     let wifis_dbus = new_wpa_dbus_helper().await?;
 

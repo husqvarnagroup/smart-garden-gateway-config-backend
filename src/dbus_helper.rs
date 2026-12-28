@@ -420,6 +420,7 @@ impl WpaDbusHelper {
         })
     }
 
+    #[allow(clippy::manual_is_multiple_of)]
     fn convert_wpas_ssid_hex(hex_str: &str) -> Result<String> {
         if hex_str.len() % 2 != 0 {
             anyhow::bail!("Hex string has odd length");

@@ -10,7 +10,7 @@ description = "Backend component for the GARDENA smart Gateway config interface"
 homepage = "https://www.gardena.com/"
 license = "Proprietary"
 edition = "2021"
-rust-version = "1.75.0"
+rust-version = "1.94.1"
 
 [lib]
 name = "gateway_config_backend"
