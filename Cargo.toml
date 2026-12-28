@@ -12,6 +12,14 @@ license = "Proprietary"
 edition = "2021"
 rust-version = "1.75.0"
 
+[lib]
+name = "gateway_config_backend"
+path = "src/lib.rs"
+
+[[bin]]
+name = "gateway-config-backend"
+path = "src/main.rs"
+
 [features]
 default = []
 nongwhw = []
