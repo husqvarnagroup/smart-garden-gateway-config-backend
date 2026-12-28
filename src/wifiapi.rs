@@ -88,7 +88,6 @@ async fn new_wpa_dbus_helper() -> Result<WpaDbusHelper, StatusCode> {
     Ok(wifis_dbus)
 }
 
-#[allow(clippy::unnecessary_map_or)]
 pub async fn get_wifi_settings() -> Result<Json<Option<Config>>, StatusCode> {
     let wifis_dbus = new_wpa_dbus_helper().await?;
 
@@ -98,7 +97,7 @@ pub async fn get_wifi_settings() -> Result<Json<Option<Config>>, StatusCode> {
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
 
     // The PSK is never sent to the client.
-    debug_assert!(config.as_ref().map_or(true, |c| c.psk.is_empty()));
+    debug_assert!(config.as_ref().is_none_or(|c| c.psk.is_empty()));
 
     Ok(Json(config))
 }
