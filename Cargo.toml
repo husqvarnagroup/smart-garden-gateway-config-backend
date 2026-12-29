@@ -25,33 +25,27 @@ default = []
 nongwhw = []
 
 [dependencies]
-anyhow = { version = "1.0.100", default-features = false, features = ["std"] }
-axum = { version = "0.6.2", default-features = false, features = ["json", "macros"] }
-axum-server = { version = "0.5.1", features = ["tls-openssl"] }
-dbus = { version = "0.9", default-features = false, features = ["futures"] }
-dbus-tokio = "0.7"
+anyhow = { version = "1.0.105", default-features = false, features = ["std"] }
+axum = { version = "0.8.9", default-features = false, features = ["json", "macros"] }
+axum-server = { version = "0.9.2", features = ["tls-openssl"] }
+dbus = { version = "0.9.12", default-features = false, features = ["futures"] }
+dbus-tokio = "0.7.6"
 gardenalog = { git = "https://github.com/husqvarnagroup/smart-garden-gateway-crates.git" }
-lazy_static = "1.5.0"
+lazy_static = "1.5.1"
 listenfd = "1.0.2"
-openssl = { version = "0.10.75", default-features = false }
-pbkdf2 = { version = "0.12", default-features = false, features = ["hmac"] }
-rand = { version = "0.9.2", default-features = false, features = ["std", "thread_rng" ] }
-serde = { version = "1.0", default-features = false, features = ["derive"] }
-sha1 = { version = "0.10", default-features = false }
-tokio = { version = "1.48", features = ["process", "sync", "tokio-macros"] }
-tower-http = { version = "0.4", default-features = false, features = ["cors", "fs"] }
-tracing = { version = "0.1", default-features = false, features = ["std"] }
-
-# Transitive dependency held back for Yocto/Rust 1.75.0
-getrandom = "=0.3.0"
+openssl = { version = "0.10.83", default-features = false }
+pbkdf2 = { version = "0.13.0", default-features = false, features = ["hmac"] }
+rand = { version = "0.10.5", default-features = false, features = ["std", "thread_rng" ] }
+serde = { version = "1.0.230", default-features = false, features = ["derive"] }
+sha1 = { version = "0.11.0", default-features = false }
+tokio = { version = "1.55.1", features = ["process", "sync", "tokio-macros"] }
+tower-http = { version = "0.7.1", default-features = false, features = ["cors", "fs"] }
+tracing = { version = "0.1.45", default-features = false, features = ["std"] }
 
 [dev-dependencies]
-axum-test = { version = "2.0.0", default-features = false }
-serde_json = { version = "1.0", default-features = false, features = ["std"] }
+axum-test = { version = "21.1.0", default-features = false }
+serde_json = { version = "1.0.157", default-features = false, features = ["std"] }
 tempdir = "0.3.7"
-
-[package.metadata.cargo-machete]
-ignored = ["getrandom"] # due to Yocto/Rust 1.75.0
 
 [profile.release]
 lto = true

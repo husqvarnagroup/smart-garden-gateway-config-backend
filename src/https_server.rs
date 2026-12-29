@@ -53,7 +53,7 @@ fn build_ssl_config() -> OpenSSLConfig {
     OpenSSLConfig::try_from(ssl_builder).expect("failed to create OpenSSL config")
 }
 
-async fn bind_https_server(listener: Option<TcpListener>) -> Server<OpenSSLAcceptor> {
+async fn bind_https_server(listener: Option<TcpListener>) -> Server<SocketAddr, OpenSSLAcceptor> {
     let config = build_ssl_config();
 
     if let Some(listener) = listener {
@@ -61,7 +61,9 @@ async fn bind_https_server(listener: Option<TcpListener>) -> Server<OpenSSLAccep
             "starting server with socket activation on listener {}",
             listener.local_addr().unwrap()
         );
-        axum_server::from_tcp(listener).acceptor(OpenSSLAcceptor::new(config))
+        axum_server::from_tcp(listener)
+            .expect("failed to use socket activated listener")
+            .acceptor(OpenSSLAcceptor::new(config))
     } else {
         let https_port = https_port();
         let addr: SocketAddr = format!("[::]:{https_port}").parse().unwrap();
@@ -70,7 +72,10 @@ async fn bind_https_server(listener: Option<TcpListener>) -> Server<OpenSSLAccep
     }
 }
 
-pub(crate) async fn start_https_server(listener: Option<TcpListener>, shutdown_handle: Handle) {
+pub(crate) async fn start_https_server(
+    listener: Option<TcpListener>,
+    shutdown_handle: Handle<SocketAddr>,
+) {
     let app = app::create_app();
     let server = bind_https_server(listener).await;
 
