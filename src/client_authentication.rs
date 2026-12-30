@@ -287,7 +287,7 @@ fn get_session_token(headers: &HeaderMap) -> Result<&str, Error> {
         .context("Invalid session header value")
 }
 
-pub async fn login(
+pub(crate) async fn login(
     State(state): State<AppState>,
     login: Json<Login>,
 ) -> Result<Json<SessionIdentifier>, StatusCode> {
