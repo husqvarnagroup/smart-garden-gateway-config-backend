@@ -147,7 +147,7 @@ mod tests {
         let server = TestServer::new(app);
         let response = server.get("/simple.html").await;
         let response = response.assert_status_ok();
-        let contents = response.contents();
+        let contents = response.text();
         assert!(contents.contains("<title>GARDENA smart Gateway</title>"));
     }
 
@@ -156,7 +156,7 @@ mod tests {
         let app = create_app();
         let app = app.into_make_service();
         let server = TestServer::new(app);
-        let response = server.get_fail("/licenses").await;
+        let response = server.get("/licenses").expect_failure().await;
         response.assert_status(StatusCode::PERMANENT_REDIRECT);
     }
 
@@ -165,8 +165,8 @@ mod tests {
         let app = create_app();
         let app = app.into_make_service();
         let server = TestServer::new(app);
-        let response = server.get_fail("/non_existing_file").await;
+        let response = server.get("/non_existing_file").expect_failure().await;
         let response = response.assert_status_not_found();
-        assert!(response.contents().is_empty());
+        assert!(response.text().is_empty());
     }
 }

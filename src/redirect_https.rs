@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+use axum::body::Body;
 use axum::http::header;
 use axum::http::{HeaderMap, Request, StatusCode};
 use axum::middleware::Next;
@@ -12,7 +13,7 @@ use axum_server::Server;
 use std::net::{SocketAddr, TcpListener};
 use tracing::debug;
 use tracing::info;
-use tracing::log::warn;
+use tracing::warn;
 
 pub(crate) fn http_port() -> i32 {
     if cfg!(feature = "nongwhw") {
@@ -23,10 +24,10 @@ pub(crate) fn http_port() -> i32 {
     }
 }
 
-async fn redirect_http_to_https<B>(
+async fn redirect_http_to_https(
     headers: HeaderMap,
-    request: Request<B>,
-    _next: Next<B>,
+    request: Request<Body>,
+    _next: Next,
 ) -> Response {
     let hostname = headers.get(header::HOST).and_then(|h| h.to_str().ok());
 
@@ -40,7 +41,7 @@ async fn redirect_http_to_https<B>(
         return Response::builder()
             .status(StatusCode::MOVED_PERMANENTLY)
             .header(header::LOCATION, url)
-            .body(axum::body::boxed(axum::body::Empty::new()))
+            .body(Body::empty())
             .unwrap_or_else(|e| {
                 (
                     StatusCode::INTERNAL_SERVER_ERROR,
@@ -59,13 +60,13 @@ async fn redirect_http_to_https<B>(
         .into_response()
 }
 
-async fn bind_http_server(listener: Option<TcpListener>) -> Server {
+async fn bind_http_server(listener: Option<TcpListener>) -> Server<SocketAddr> {
     if let Some(listener) = listener {
         info!(
             "starting server with socket activation on listener {}",
             listener.local_addr().unwrap()
         );
-        axum_server::from_tcp(listener)
+        axum_server::from_tcp(listener).expect("failed to use socket activated listener")
     } else {
         let http_port = http_port();
         let addr: SocketAddr = format!("[::]:{http_port}").parse().unwrap();
@@ -74,7 +75,10 @@ async fn bind_http_server(listener: Option<TcpListener>) -> Server {
     }
 }
 
-pub(crate) async fn start_http_server(listener: Option<TcpListener>, shutdown_handle: Handle) {
+pub(crate) async fn start_http_server(
+    listener: Option<TcpListener>,
+    shutdown_handle: Handle<SocketAddr>,
+) {
     let app = Router::new().layer(middleware::from_fn(redirect_http_to_https));
 
     let server = bind_http_server(listener).await;

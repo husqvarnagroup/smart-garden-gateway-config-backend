@@ -11,6 +11,7 @@ use std::path::{Path, PathBuf};
 
 use crate::utils;
 use anyhow::{Context, Error};
+use axum::body::Body;
 use axum::extract::State;
 use axum::http::{HeaderMap, Request, StatusCode};
 use axum::response::{IntoResponse, Response};
@@ -135,11 +136,11 @@ fn check_authorization(headers: HeaderMap) -> Result<(), (StatusCode, String)> {
     }
 }
 
-pub(crate) async fn client_authentication<B>(
+pub(crate) async fn client_authentication(
     State(state): State<AppState>,
     headers: HeaderMap,
-    request: Request<B>,
-    next: Next<B>,
+    request: Request<Body>,
+    next: Next,
 ) -> Response {
     let path = request.uri().path().to_string();
     if is_allowed_path(path.clone(), state.client_authenticator) {
@@ -540,10 +541,9 @@ mod tests {
         let server = TestServer::new(app.into_make_service());
 
         let response = server
-            .post_fail(
-                "/login",
-                &serde_json::json!({ "password": "wrong_password" }).to_string(),
-            )
+            .post("/login")
+            .json(&serde_json::json!({ "password": "wrong_password" }))
+            .expect_failure()
             .await;
 
         response.assert_status(StatusCode::UNAUTHORIZED);
@@ -557,10 +557,8 @@ mod tests {
         let server = TestServer::new(app.into_make_service());
 
         let response = server
-            .post(
-                "/login",
-                &serde_json::json!({ "password": "7155a0b7" }).to_string(),
-            )
+            .post("/login")
+            .json(&serde_json::json!({ "password": "7155a0b7" }))
             .await;
 
         response.assert_status(StatusCode::OK);

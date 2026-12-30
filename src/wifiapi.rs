@@ -97,7 +97,7 @@ pub async fn get_wifi_settings() -> Result<Json<Option<Config>>, StatusCode> {
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
 
     // The PSK is never sent to the client.
-    debug_assert!(config.as_ref().map_or(true, |c| c.psk.is_empty()));
+    debug_assert!(config.as_ref().is_none_or(|c| c.psk.is_empty()));
 
     Ok(Json(config))
 }
